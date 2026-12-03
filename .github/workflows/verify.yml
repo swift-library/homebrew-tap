@@ -24,7 +24,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     steps:
-      - uses: Homebrew/actions/setup-homebrew@e99025eb970cfa124b8284a35463d87426917478 # main
+      - uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # main
         with:
           token: ${{ github.token }}
       - uses: swift-library/github-workflows/actions/select-toolchain@9295c85464431165234e1e0d25e0b1d710d8e4e2
