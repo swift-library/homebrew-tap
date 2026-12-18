@@ -123,6 +123,17 @@ class ReleaseNoticeTests(unittest.TestCase):
             self.notify(api)
         self.assertEqual(len(api.posts), 1)
 
+    def test_bare_semver_and_ghes_server_url_records_accepted(self):
+        bare = {
+            "repository": "swift-library/swift-sh", "version": "0.3.0", "tag": "0.3.0",
+            "releaseID": 9, "commit": "b" * 40, "sha256": "c" * 64,
+            "archiveURL": "https://git.internal.example/swift-library/swift-sh/archive/refs/tags/0.3.0.tar.gz",
+        }
+        write_record(self.candidate, bare)
+        with patch.dict(os.environ, {"GITHUB_SERVER_URL": "https://git.internal.example"}):
+            loaded = module.records(self.candidate / "Metadata")
+        self.assertEqual(loaded["swift-library/swift-sh"]["tag"], "0.3.0")
+
     def test_candidate_outside_catalog_is_rejected_before_remote_requests(self):
         write_record(self.candidate, record("swift-unknown"))
         api = FakeAPI()
@@ -138,19 +149,19 @@ class ReleaseNoticeTests(unittest.TestCase):
             self.notify(FakeAPI())
 
     def test_detection_aggregates_changes_across_all_tools_and_verifies_them(self):
-        write_record(self.root, record("swift-interface-distiller", "0.1.2"))
+        write_record(self.root, record("swift-example", "0.1.2"))
         calls = []
 
         def invoke(arguments, root, environment):
             calls.append(arguments)
             self.assertNotIn("GITHUB_OUTPUT", environment)
-            if arguments[-1] == "swift-library/swift-interface-distiller":
-                write_record(self.candidate, record("swift-interface-distiller", "0.1.3", 3))
+            if arguments[-1] == "swift-library/swift-example":
+                write_record(self.candidate, record("swift-example", "0.1.3", 3))
 
         with patch.dict(os.environ, {"GITHUB_OUTPUT": "unused-output"}):
             self.assertEqual(module.detect(self.root, self.candidate, invoke), 1)
         self.assertEqual([call[-1] for call in calls[:2]],
-                         ["swift-library/swift-interface-distiller", "swift-library/swift-sh"])
+                         ["swift-library/swift-example", "swift-library/swift-sh"])
         self.assertEqual(calls[-1][-2:], ["verify", str(self.candidate)])
 
     def test_detection_with_no_new_release_does_not_verify_an_empty_candidate(self):

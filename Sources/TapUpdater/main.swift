@@ -10,7 +10,8 @@ func request(_ url: URL, authenticated: Bool = false) async throws -> Data {
   if authenticated {
     request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
     request.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
-    if let token = ProcessInfo.processInfo.environment["GH_TOKEN"] {
+    let env = ProcessInfo.processInfo.environment
+    if let token = env["GH_ENTERPRISE_TOKEN"] ?? env["GH_TOKEN"] ?? env["GITHUB_TOKEN"] {
       request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
     }
   }
@@ -24,7 +25,7 @@ func request(_ url: URL, authenticated: Bool = false) async throws -> Data {
 
 func api(_ path: String, repository: String) async throws -> Data {
   try await request(
-    URL(string: "https://api.github.com/repos/" + repository + "/" + path)!, authenticated: true)
+    URL(string: githubAPIURL() + "/repos/" + repository + "/" + path)!, authenticated: true)
 }
 
 func releases(repository: String) async throws -> [Release] {
@@ -95,7 +96,8 @@ func prepare(_ directory: URL, repository: String) async throws {
     return
   }
   let tag = release.tagName
-  let archiveURL = "https://github.com/\(repository)/archive/refs/tags/\(tag).tar.gz"
+  let server = githubServerURL()
+  let archiveURL = "\(server)/\(repository)/archive/refs/tags/\(tag).tar.gz"
   let record = ReleaseRecord(
     repository: repository, releaseID: release.id, tag: tag, version: release.version!.description,
     commit: try await commit(for: tag, repository: repository), archiveURL: archiveURL,

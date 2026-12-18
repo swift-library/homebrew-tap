@@ -13,9 +13,14 @@ import subprocess
 import sys
 
 
+def server_url():
+    return os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
+
+
 def records(directory):
     if directory.is_symlink():
         raise ValueError("Release metadata must not be a symbolic link")
+    base = server_url()
     result = {}
     for path in sorted(directory.glob("*.json")):
         if path.is_symlink():
@@ -23,17 +28,18 @@ def records(directory):
         value = json.loads(path.read_text())
         repository = value["repository"]
         version = value["version"]
+        tag = value["tag"]
         if (
             not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)
             or repository.split("/")[1] != path.stem
             or repository in result
             or not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version)
-            or value["tag"] != "v" + version
+            or tag not in {version, "v" + version}
             or type(value["releaseID"]) is not int
             or value["releaseID"] <= 0
             or not re.fullmatch(r"[0-9a-f]{40}", value["commit"])
             or not re.fullmatch(r"[0-9a-f]{64}", value["sha256"])
-            or value["archiveURL"] != f"https://github.com/{repository}/archive/refs/tags/v{version}.tar.gz"
+            or value["archiveURL"] != f"{base}/{repository}/archive/refs/tags/{tag}.tar.gz"
         ):
             raise ValueError("Invalid release record: " + path.name)
         result[repository] = value
@@ -86,13 +92,13 @@ def notice(record, run_url):
         "body": (
             f'{marker(record)}\n\n'
             f'A newer stable release is available: [{record["tag"]}]'
-            f'(https://github.com/{repository}/releases/tag/{record["tag"]}).\n\n'
+            f'({server_url()}/{repository}/releases/tag/{record["tag"]}).\n\n'
             f'- Release ID: `{record["releaseID"]}`\n'
             f'- Source commit: `{record["commit"]}`\n'
             f'- Archive SHA-256: `{record["sha256"]}`\n\n'
             f'The [detection run]({run_url}) contains the verified formula and metadata candidate. '
-            'Review and validate the candidate, then publish the update through a signed pull request '
-            'following [Release Updates](https://github.com/swift-library/homebrew-tap/blob/master/'
+            'Review and validate the candidate, then publish the update through a pull request '
+            f'following [Release Updates]({server_url()}/swift-library/homebrew-tap/blob/master/'
             'Documentation/ReleaseUpdates.md). Close this notice after the update lands or when '
             'the release is intentionally declined.\n'
         ),

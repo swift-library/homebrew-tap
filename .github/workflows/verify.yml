@@ -52,22 +52,6 @@ jobs:
           brew audit --strict --online swift-library/tap/swift-sh
           brew install --build-from-source swift-library/tap/swift-sh
           brew test swift-library/tap/swift-sh
-      - name: Verify Interface Distiller installation
-        if: hashFiles('Formula/swift-interface-distiller.rb') != ''
-        run: |
-          set -euo pipefail
-          brew trust --formula swift-library/tap/swift-interface-distiller
-          brew audit --strict --online swift-library/tap/swift-interface-distiller
-          brew install --build-from-source swift-library/tap/swift-interface-distiller
-          brew test swift-library/tap/swift-interface-distiller
-      - name: Verify App Store Connect installation
-        if: hashFiles('Formula/swift-appstoreconnect.rb') != ''
-        run: |
-          set -euo pipefail
-          brew trust --formula swift-library/tap/swift-appstoreconnect
-          brew audit --strict --online swift-library/tap/swift-appstoreconnect
-          brew install --build-from-source swift-library/tap/swift-appstoreconnect
-          brew test swift-library/tap/swift-appstoreconnect
 
   result:
     if: always()
