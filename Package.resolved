@@ -1,13 +1,13 @@
 {
-  "originHash" : "20ac758e4e48cf3c91bc961d4d015b93c34d95cb938419a2706c4b05f46b4d0c",
+  "originHash" : "440b0cad58c8bfa37cb0b6cd7ee305841e518ed838314ac1dbfc242982f0ce82",
   "pins" : [
     {
       "identity" : "swift-semver",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/swift-library/swift-semver",
       "state" : {
-        "revision" : "e03a776897fdf01ef1e3680bbad44b7e8795e15e",
-        "version" : "0.1.0"
+        "branch" : "master",
+        "revision" : "b2811e28a0a53c0ec1803d1fec93f02099b2bf2a"
       }
     }
   ],

@@ -51,7 +51,7 @@ Run `brew update` to fetch formula changes and `brew upgrade swift-library/tap/s
 
 - Swift 6.3 or later for the tools built by the formulae
 - On macOS, macOS 15 or later and a matching Xcode SDK/toolchain, as described in the [tool guide](Documentation/Tools.md)
-- Linux is supported by swift-sh and swift-interface-distiller; check the selected tool’s requirements
+- Linux is supported by swift-sh; check the selected tool’s requirements
 
 ## Documentation
 

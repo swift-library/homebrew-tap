@@ -5,6 +5,23 @@ import CryptoKit
 import Foundation
 import SemVer
 
+func githubServerURL(
+  environment: [String: String] = ProcessInfo.processInfo.environment
+) -> String {
+  let raw = environment["GITHUB_SERVER_URL"] ?? "https://github.com"
+  return raw.hasSuffix("/") ? String(raw.dropLast()) : raw
+}
+
+func githubAPIURL(
+  environment: [String: String] = ProcessInfo.processInfo.environment
+) -> String {
+  if let raw = environment["GITHUB_API_URL"], !raw.isEmpty {
+    return raw.hasSuffix("/") ? String(raw.dropLast()) : raw
+  }
+  let server = githubServerURL(environment: environment)
+  return server == "https://github.com" ? "https://api.github.com" : server + "/api/v3"
+}
+
 struct Release: Decodable {
   let id: Int
   let tagName: String
@@ -17,9 +34,9 @@ struct Release: Decodable {
   }
 
   var version: Version? {
-    guard !draft, !prerelease, tagName.hasPrefix("v"),
-      let version = Version(String(tagName.dropFirst())), !version.isPrerelease
-    else { return nil }
+    guard !draft, !prerelease else { return nil }
+    let normalized = tagName.hasPrefix("v") ? String(tagName.dropFirst()) : tagName
+    guard let version = Version(normalized), !version.isPrerelease else { return nil }
     return version
   }
 }
@@ -33,8 +50,7 @@ func latestRelease(_ releases: [Release], after current: Version?) -> Release? {
 
 struct ReleaseRecord: Codable, Equatable {
   static let supportedRepositories: Set<String> = [
-    "swift-library/swift-sh", "swift-library/swift-appstoreconnect",
-    "swift-library/swift-interface-distiller",
+    "swift-library/swift-sh"
   ]
 
   let repository: String
@@ -47,19 +63,17 @@ struct ReleaseRecord: Codable, Equatable {
 
   var formulaName: String { String(repository.split(separator: "/").last ?? "") }
 
-  func validate() throws {
+  func validate(serverURL: String = githubServerURL()) throws {
     guard Self.supportedRepositories.contains(repository),
-      tag == "v" + version,
+      tag == version || tag == "v" + version,
       let parsed = Version(version), !parsed.isPrerelease, releaseID > 0,
       commit.count == 40, commit.allSatisfy({ $0.isHexDigit && !$0.isUppercase }),
       sha256.count == 64, sha256.allSatisfy({ $0.isHexDigit && !$0.isUppercase }),
-      archiveURL == "https://github.com/\(repository)/archive/refs/tags/\(tag).tar.gz"
+      archiveURL == "\(serverURL)/\(repository)/archive/refs/tags/\(tag).tar.gz"
     else { throw UpdateError.invalidRecord }
   }
 
   var formula: String {
-    if repository == "swift-library/swift-appstoreconnect" { return appStoreConnectFormula }
-    if repository == "swift-library/swift-interface-distiller" { return interfaceDistillerFormula }
     return """
       class SwiftSh < Formula
         desc "Run single-file Swift scripts with SwiftPM dependencies"
