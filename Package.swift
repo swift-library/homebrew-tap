@@ -6,7 +6,7 @@ let package = Package(
   platforms: [.macOS(.v15)],
   products: [.executable(name: "tap-updater", targets: ["TapUpdater"])],
   dependencies: [
-    .package(url: "https://github.com/swift-library/swift-semver", .upToNextMinor(from: "0.1.0"))
+    .package(url: "https://github.com/swift-library/swift-semver", branch: "master")
   ],
   targets: [
     .executableTarget(

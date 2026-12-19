@@ -5,12 +5,16 @@ import CryptoKit
 import Foundation
 import SemVer
 
-func githubServerURL(environment: [String: String] = ProcessInfo.processInfo.environment) -> String {
+func githubServerURL(
+  environment: [String: String] = ProcessInfo.processInfo.environment
+) -> String {
   let raw = environment["GITHUB_SERVER_URL"] ?? "https://github.com"
   return raw.hasSuffix("/") ? String(raw.dropLast()) : raw
 }
 
-func githubAPIURL(environment: [String: String] = ProcessInfo.processInfo.environment) -> String {
+func githubAPIURL(
+  environment: [String: String] = ProcessInfo.processInfo.environment
+) -> String {
   if let raw = environment["GITHUB_API_URL"], !raw.isEmpty {
     return raw.hasSuffix("/") ? String(raw.dropLast()) : raw
   }
